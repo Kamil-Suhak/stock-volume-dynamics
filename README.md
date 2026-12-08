@@ -1,5 +1,7 @@
 # Stock Volume Dynamics – Analiza i prognozowanie wolumenu obrotu giełdowego
 
+> **Status projektu:** Ukończony (Complete) • **Licencja:** [MIT](LICENSE)
+
 Projekt akademicki realizowany w ramach przedmiotu z zakresu analizy danych. Aplikacja realizuje pełny potok przetwarzania danych (ang. *end-to-end data pipeline*): od pobrania historycznych godzinowych notowań giełdowych przez API, przez czyszczenie i składowanie w relacyjnej bazie danych SQLite, po inżynierię cech, modelowanie statystyczne i uczenie maszynowe oraz prezentację wyników w interaktywnym dashboardzie Streamlit.
 
 ---
@@ -59,10 +61,10 @@ Zgodnie z wymaganiami projektowymi ([PROJECT_SPECIFICATION.md](PROJECT_SPECIFICA
    - Dwa tryby modeli: *Forward* (wyłącznie dane historyczne) oraz *Explanatory* (z uwzględnieniem współbieżnej dynamiki cenowej).
    - Algorytmy: regresja grzbietowa (*Ridge*) oraz gradient boosting (*HistGradientBoostingRegressor*).
    - Ewaluacja z użyciem 5-krotnej kroczącej walidacji czasowej (*TimeSeriesSplit*) z metrykami: MAE, RMSE, MAPE.
-6. **Interaktywny dashboard (`app.py`):**
-   - Wykresy świecowe i wolumenowe (Plotly) z przełączaniem skali (dzienna / godzinowa).
-   - Analiza sezonowości: profil krzywej U z pasmem percentyli (25–75%) oraz heatmapa dzień-godzina.
-   - Zestawienie prognoz z wartościami rzeczywistymi i kalkulator wpływu wielkości zlecenia na rynek (*Participation Rate*).
+6. **Interaktywny dashboard (`app.py`, `src/dashboard_data.py`, `src/dashboard_charts.py`):**
+   - **Prognoza i historia:** prognoza wolumenu na kolejną sesję RTH (*HistGradientBoosting* + *Ridge* vs 15-dniowy poziom bazowy), dekompozycja czynników historycznych (*Forward* vs *Explanatory*) oraz wykresy świecowe i wolumenowe (dzienne / godzinowe).
+   - **Rytm dnia:** analiza sezonowości — profil krzywej U z pasmem percentyli (25–75%) oraz heatmapa dzień-godzina.
+   - **Planowanie zlecenia:** kalkulator wpływu wielkości zlecenia na rynek (*Participation Rate*) i rekomendowany rozkład godzinowy.
 
 ---
 
@@ -71,6 +73,7 @@ Zgodnie z wymaganiami projektowymi ([PROJECT_SPECIFICATION.md](PROJECT_SPECIFICA
 ```text
 stock-volume-dynamics/
 ├── app.py                    # Interaktywny dashboard Streamlit
+├── LICENSE                   # Licencja MIT
 ├── requirements.txt          # Zależności biblioteczne
 ├── README.md                 # Dokumentacja projektu
 ├── PROJECT_SPECIFICATION.md  # Wymagania akademickie projektu
@@ -88,6 +91,8 @@ stock-volume-dynamics/
     ├── eda.py                # Eksploracyjna analiza danych
     ├── features.py           # Inżynieria cech i obliczanie baseline'u
     ├── train.py              # Trening modeli, walidacja TimeSeriesSplit
+    ├── dashboard_data.py     # Warstwa danych i prognoza kolejnej sesji dla UI
+    ├── dashboard_charts.py   # Komponenty wykresów Plotly
     └── main.py               # Główny skrypt orkiestrujący zasilanie i trening
 ```
 
@@ -121,8 +126,13 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### Krok 3. Pobranie danych i trening modeli
-Uruchomienie głównego skryptu pobiera dane dla skonfigurowanych spółek, aktualizuje bazę SQLite i trenuje modele predykcyjne:
+### Krok 3. Konfiguracja klucza API i pobranie danych
+Utwórz plik `.env` w katalogu głównym projektu z kluczem API Polygon / Massive:
+```bash
+echo "API_KEY=twoj_klucz_api" > .env
+```
+
+Następnie uruchom główny skrypt, który pobiera dane dla skonfigurowanych spółek, aktualizuje bazę SQLite, trenuje modele predykcyjne i wypisuje podsumowanie na zakończenie:
 ```bash
 python src/main.py
 ```
@@ -136,3 +146,9 @@ python src/eda.py
 streamlit run app.py
 ```
 Aplikacja zostanie uruchomiona lokalnie w przeglądarce pod adresem `http://localhost:8501`.
+
+---
+
+## 6. Licencja
+
+Projekt udostępniany na licencji [MIT](LICENSE).
