@@ -4,6 +4,8 @@ import time
 import requests
 import datetime
 from pathlib import Path
+import os
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 if str(BASE_DIR) not in sys.path:
@@ -11,8 +13,10 @@ if str(BASE_DIR) not in sys.path:
 
 from src.db import init_db, get_connection, get_or_create_symbol, insert_hourly_bars, get_latest_timestamp, update_symbol_fundamentals
 
+load_dotenv()
+
 BASE_URL = "https://api.massive.com/v2/aggs/ticker/"
-API_KEY = "BJox5qIIzSxo2VSBknxLN7d8uQYs7uge"
+API_KEY = os.getenv('API_KEY')
 RAW_DATA_DIR = BASE_DIR / "raw_data"
 SLEEP_TIME = 12.5
 _LAST_REQUEST_TIME = 0.0
@@ -63,12 +67,14 @@ def ingest_hourly_bars(ticker):
     latest_ts = get_latest_timestamp(con, sym_id)
     if latest_ts:
         start_date = latest_ts.split()[0]
-        print(f"{ticker} has data up to {latest_ts}. Fetching from {start_date} to {end_date}...")
 
-    if start_date > end_date:
-        print(f"{ticker} is already up to date.")
+    if start_date >= end_date:
+        print(f"{ticker} is already up to date (latest: {latest_ts}).")
         con.close()
         return
+
+    if latest_ts:
+        print(f"{ticker} has data up to {latest_ts}. Fetching from {start_date} to {end_date}...")
 
     ticker_dir = RAW_DATA_DIR / ticker
     ticker_dir.mkdir(parents=True, exist_ok=True)

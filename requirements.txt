@@ -4,3 +4,4 @@ plotly
 streamlit
 requests
 massive
+python-dotenv
